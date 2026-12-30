@@ -1,0 +1,11 @@
+{
+  "name": "JASH CHESS",
+  "short_name": "JASH CHESS",
+  "description": "Think Ahead. Play Smart. Win More.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#111827",
+  "icons": []
+}

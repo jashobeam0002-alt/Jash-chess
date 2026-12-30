@@ -1,23 +1,153 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>JASH CHESS</title><link rel="manifest" href="manifest.webmanifest">
-<style>
-:root{--bg:#0b1220;--panel:#131f32;--text:#edf3fb;--muted:#9fb0c6;--gold:#e7b85c;--light:#f0d9b5;--dark:#a8754f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2a40,#0b1220 55%);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh}header{text-align:center;padding:18px 12px}h1{margin:0;color:var(--gold);letter-spacing:3px}header p{margin:5px;color:var(--muted)}main{max-width:1000px;margin:auto;padding:0 14px 30px;display:grid;grid-template-columns:minmax(280px,600px) minmax(230px,1fr);gap:16px;align-items:start}.card{background:#131f32;border:1px solid #2a3b53;border-radius:16px;padding:15px;box-shadow:0 12px 30px #0004}#status{font-weight:650;margin-bottom:10px;min-height:24px}.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border:5px solid #29384c;border-radius:7px;overflow:hidden}.square{border:0;padding:0;display:grid;place-items:center;position:relative;aspect-ratio:1;font-family:"Segoe UI Symbol","DejaVu Sans",serif;font-size:clamp(25px,6vw,57px);line-height:1;cursor:pointer}.light{background:var(--light)}.dark{background:var(--dark)}.whitepiece{color:#fffdf4;text-shadow:1px 2px 2px #222,-1px -1px 1px #333}.blackpiece{color:#171717;text-shadow:0 1px 1px #eee}.selected{box-shadow:inset 0 0 0 5px #facc15}.target:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#16653499}.capture:after{content:"";position:absolute;inset:3px;border:5px solid #16653499;border-radius:50%}.controls,.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}button,input{border:1px solid #425570;border-radius:9px;padding:10px 12px;background:#20314a;color:var(--text);font:inherit}button{cursor:pointer}button.primary{background:var(--gold);border-color:var(--gold);color:#172033;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}input{min-width:0;width:125px}h2{font-size:18px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.moves{background:#0d1726;border-radius:9px;padding:10px;min-height:70px;max-height:180px;overflow:auto;font-family:monospace;line-height:1.8}#connection{font-size:13px;color:#b7c8dc;line-height:1.5;overflow-wrap:anywhere}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#26364d;font-size:12px;margin:2px}footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 24px}@media(max-width:760px){main{grid-template-columns:1fr;max-width:620px}.card{padding:12px}}
-</style></head><body><header><h1>JASH CHESS</h1><p>Think Ahead. Play Smart. Win More.</p></header><main>
-<section class="card"><div id="status">Loading chess engine…</div><div id="board" class="board" aria-label="Chess board"></div><div class="controls"><button id="new" class="primary">New local game</button><button id="undo">Undo</button><button id="flip">Flip board</button></div><p class="muted">Tap a piece, then a highlighted square. Promotions default to queen. In online rooms, the room creator plays White and the guest plays Black.</p></section>
-<aside class="card"><h2>Play online</h2><span class="pill">Live room prototype</span><span class="pill">No account required</span><p class="muted">Create a room and send its code to a friend. Your friend enters the code and joins. Both players need internet access.</p><div class="row"><button class="primary" id="host">Create room</button></div><div class="row"><input id="roomCode" placeholder="Room code" maxlength="12" autocomplete="off"><button id="join">Join room</button></div><div id="connection">Not connected to an online game.</div><div class="row"><button id="copy" disabled>Copy invite</button><button id="leave" disabled>Leave room</button></div><hr style="border:0;border-top:1px solid #2a3b53;margin:16px 0"><h2>Move history</h2><div id="moves" class="moves">No moves yet.</div><h2 style="margin-top:16px">Development status</h2><p class="muted">Early peer-to-peer multiplayer test using a public PeerJS signalling service. No accounts, moderation, matchmaking, saved games or guaranteed uptime. Do not use for paid games or prizes. A production service needs a managed backend, security and abuse protections.</p></aside></main><footer>JASH CHESS · Early multiplayer prototype</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="JASH CHESS — Think Ahead. Play Smart. Win More.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>JASH CHESS</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101827; --panel:#1d293b; --gold:#e7b84b; --light:#f0d9b5; --dark:#b58863; }
+    * { box-sizing:border-box }
+    body { margin:0; padding:20px; background:var(--bg); color:#f8fafc; font-family:system-ui,Arial,sans-serif; }
+    main { max-width:900px; margin:auto; }
+    header { text-align:center; margin-bottom:18px; }
+    h1 { margin:0; letter-spacing:3px; color:var(--gold); }
+    .tagline { color:#cbd5e1; margin:6px 0 0; }
+    .layout { display:grid; grid-template-columns:minmax(280px,560px) minmax(220px,1fr); gap:18px; align-items:start; }
+    .board { display:grid; grid-template-columns:repeat(8,1fr); width:100%; aspect-ratio:1; border:5px solid #344256; border-radius:8px; overflow:hidden; }
+    .sq { border:0; display:grid; place-items:center; font-size:clamp(25px,6vw,54px); cursor:pointer; padding:0; position:relative; user-select:none; }
+    .sq.light { background:var(--light); color:#111827; } .sq.dark { background:var(--dark); color:#111827; }
+    .sq.selected { outline:4px solid #facc15; outline-offset:-4px; }
+    .sq.target:after { content:""; width:22%; height:22%; border-radius:50%; background:#16a34a99; position:absolute; }
+    .side { background:var(--panel); padding:16px; border-radius:12px; }
+    button, input { font:inherit; border-radius:8px; padding:10px 12px; border:1px solid #475569; }
+    button { cursor:pointer; background:var(--gold); color:#172033; font-weight:700; margin:4px 3px 4px 0; }
+    button.secondary { background:#334155; color:#fff; }
+    input { width:100%; background:#0f172a; color:white; margin:6px 0; }
+    .status { min-height:42px; color:#fde68a; font-weight:600; }
+    .moves { max-height:190px; overflow:auto; white-space:pre-wrap; background:#0f172a; padding:10px; border-radius:8px; font-size:14px; }
+    .note { color:#cbd5e1; font-size:13px; line-height:1.45; }
+    @media(max-width:700px) { body{padding:12px}.layout{grid-template-columns:1fr}.side{order:2} }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>JASH CHESS</h1>
+    <p class="tagline">Think Ahead. Play Smart. Win More.</p>
+  </header>
+  <div class="layout">
+    <section>
+      <div id="board" class="board" aria-label="Chess board"></div>
+    </section>
+    <aside class="side">
+      <div id="status" class="status">Loading chess game…</div>
+      <button id="newGame">New game</button>
+      <button id="undo" class="secondary">Undo</button>
+      <hr>
+      <h3>Play with a friend online</h3>
+      <p class="note">One player creates a room and shares the code. The other player joins using that code. Both players need an internet connection. This is an experimental peer-to-peer feature.</p>
+      <button id="createRoom">Create room (White)</button>
+      <input id="roomCode" placeholder="Enter room code">
+      <button id="joinRoom">Join room (Black)</button>
+      <p id="networkStatus" class="note">Not connected to a room.</p>
+      <h3>Move history</h3>
+      <div id="moves" class="moves">No moves yet.</div>
+    </aside>
+  </div>
+  <p class="note" style="text-align:center;margin-top:18px">JASH CHESS is an early prototype. Online rooms use a public peer-to-peer service and are not yet a secure, production multiplayer system.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const boardEl=document.getElementById('board'),statusEl=document.getElementById('status'),movesEl=document.getElementById('moves'),connEl=document.getElementById('connection'),glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-let game,selected=null,legal=[],peer=null,conn=null,role='local',flipped=false,remoteReady=false,room='';
-function reset(){game=new Chess();selected=null;legal=[];render()}
-function render(){boardEl.innerHTML='';const files='abcdefgh',ranks='87654321';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const file=flipped?7-c:c,rank=flipped?7-r:r,sq=files[file]+ranks[rank],piece=game.get(sq),b=document.createElement('button');b.className='square '+((file+rank)%2===0?'light':'dark');if(selected===sq)b.classList.add('selected');if(legal.some(m=>m.to===sq))b.classList.add(piece?'capture':'target');if(piece){b.textContent=glyph[piece.color+piece.type];b.classList.add(piece.color==='w'?'whitepiece':'blackpiece')}b.onclick=()=>tap(sq);boardEl.appendChild(b)}const turn=game.turn()==='w'?'White':'Black';statusEl.textContent=game.game_over()?(game.in_checkmate()?'Checkmate — '+(turn==='White'?'Black':'White')+' wins.':'Game over — draw.'):(turn+' to move'+(game.in_check()?' · Check':''));const h=game.history();movesEl.textContent=h.length?h.map((m,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+m).join('  '):'No moves yet.';document.getElementById('undo').disabled=!h.length||role!=='local'}
-function canMove(){return role==='local'||(conn&&remoteReady&&game.turn()===(role==='host'?'w':'b'))}
-function tap(sq){if(game.game_over()||!canMove())return;const p=game.get(sq);if(selected&&legal.some(m=>m.to===sq)){const mv=game.move({from:selected,to:sq,promotion:'q'});selected=null;legal=[];render();if(conn&&conn.open)conn.send({type:'move',fen:game.fen()});return}if(p&&p.color===game.turn()){selected=sq;legal=game.moves({square:sq,verbose:true})}else{selected=null;legal=[]}render()}
-function clearPeer(){if(conn){try{conn.close()}catch(e){}conn=null}if(peer){try{peer.destroy()}catch(e){}peer=null}remoteReady=false;room='';role='local';document.getElementById('copy').disabled=true;document.getElementById('leave').disabled=true}
-function attach(c){conn=c;c.on('open',()=>{remoteReady=true;document.getElementById('copy').disabled=false;document.getElementById('leave').disabled=false;connEl.textContent='Connected. '+(role==='host'?'You are White.':'You are Black.');if(role==='host')conn.send({type:'move',fen:game.fen()})});c.on('data',d=>{if(d&&d.type==='move'&&typeof d.fen==='string'){try{game=new Chess(d.fen);selected=null;legal=[];render()}catch(e){connEl.textContent='Invalid game update ignored.'}}});c.on('close',()=>{remoteReady=false;connEl.textContent='Opponent disconnected.'});c.on('error',e=>connEl.textContent='Connection error: '+e.type)}
-document.getElementById('host').onclick=()=>{clearPeer();reset();role='host';room=Math.random().toString(36).slice(2,8).toUpperCase();peer=new Peer('jashchess-'+room.toLowerCase());connEl.textContent='Creating room '+room+'…';peer.on('open',()=>{connEl.textContent='Room '+room+' created. Waiting for a friend. You are White.';document.getElementById('roomCode').value=room;document.getElementById('leave').disabled=false});peer.on('connection',c=>{if(conn){c.close();return}attach(c)});peer.on('error',e=>connEl.textContent='Could not create room: '+e.type)};
-document.getElementById('join').onclick=()=>{const code=document.getElementById('roomCode').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');if(code.length<4){connEl.textContent='Enter the room code shared by the host.';return}clearPeer();reset();role='guest';room=code.toUpperCase();peer=new Peer();connEl.textContent='Joining room '+room+'…';peer.on('open',()=>attach(peer.connect('jashchess-'+code,{reliable:true})));peer.on('error',e=>connEl.textContent='Could not join room: '+e.type)};
-document.getElementById('copy').onclick=async()=>{const s='Join my JASH CHESS game. Room code: '+room;try{await navigator.clipboard.writeText(s);connEl.textContent='Invite copied. Send it to your friend.'}catch(e){connEl.textContent=s}};
-document.getElementById('leave').onclick=()=>{clearPeer();reset();connEl.textContent='You left the online room.'};document.getElementById('new').onclick=()=>{if(role!=='local'){connEl.textContent='Leave the online room first.';return}reset()};document.getElementById('undo').onclick=()=>{if(role==='local'){game.undo();selected=null;legal=[];render()}};document.getElementById('flip').onclick=()=>{flipped=!flipped;render()};
-if(typeof Chess==='undefined')statusEl.textContent='Chess library unavailable. Connect to the internet and refresh.';else reset();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+(() => {
+  const boardEl = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const movesEl = document.getElementById('moves');
+  const netEl = document.getElementById('networkStatus');
+  if (!window.Chess) { statusEl.textContent = 'Could not load chess engine. Check your internet connection and refresh.'; return; }
+
+  const game = new Chess();
+  const symbols = { wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔', bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚' };
+  let selected = null, legalTargets = [], peer = null, connection = null, myColor = null;
+  const files = 'abcdefgh';
+  function render() {
+    boardEl.innerHTML = '';
+    const board = game.board();
+    for (let r=0;r<8;r++) for (let c=0;c<8;c++) {
+      const square = files[c] + (8-r), piece = board[r][c], btn = document.createElement('button');
+      btn.className = 'sq ' + ((r+c)%2 ? 'dark':'light');
+      btn.textContent = piece ? symbols[piece.color + piece.type] : '';
+      btn.setAttribute('aria-label', square + (piece ? ' ' + piece.type : ''));
+      if (selected === square) btn.classList.add('selected');
+      if (legalTargets.includes(square)) btn.classList.add('target');
+      btn.addEventListener('click', () => tapSquare(square));
+      boardEl.appendChild(btn);
+    }
+    const turn = game.turn() === 'w' ? 'White' : 'Black';
+    let message = turn + ' to move';
+    if (game.in_checkmate()) message = 'Checkmate — ' + (game.turn()==='w'?'Black':'White') + ' wins!';
+    else if (game.in_draw()) message = 'Game drawn.';
+    else if (game.in_check()) message += ' — Check!';
+    statusEl.textContent = message;
+    movesEl.textContent = game.history().length ? game.history().join('  ') : 'No moves yet.';
+  }
+  function sendMove(move) {
+    if (connection && connection.open) connection.send({type:'move', move});
+  }
+  function tapSquare(square) {
+    if (myColor && game.turn() !== myColor) return;
+    if (selected) {
+      const move = game.move({from:selected,to:square,promotion:'q'});
+      if (move) { selected=null; legalTargets=[]; render(); sendMove(move); return; }
+    }
+    const piece = game.get(square);
+    if (piece && piece.color === game.turn()) {
+      selected = square;
+      legalTargets = game.moves({square, verbose:true}).map(m=>m.to);
+    } else { selected=null; legalTargets=[]; }
+    render();
+  }
+  document.getElementById('newGame').onclick = () => { game.reset(); selected=null; legalTargets=[]; myColor=null; closeNetwork(); netEl.textContent='Local game. Not connected to a room.'; render(); };
+  document.getElementById('undo').onclick = () => { if (!myColor) game.undo(); selected=null; legalTargets=[]; render(); };
+  function closeNetwork() { try { if(connection) connection.close(); if(peer) peer.destroy(); } catch(e){} connection=null; peer=null; }
+  document.getElementById('createRoom').onclick = () => {
+    closeNetwork();
+    if (!window.Peer) { netEl.textContent='Online service did not load. Refresh and try again.'; return; }
+    const room = 'jash-chess-' + Math.random().toString(36).slice(2,8);
+    peer = new Peer(room);
+    myColor='w';
+    netEl.textContent='Creating room…';
+    peer.on('open', id => { netEl.textContent='Room ready. Share this code: ' + id; document.getElementById('roomCode').value=id; });
+    peer.on('connection', conn => { connection=conn; setupConnection(); });
+    peer.on('error', err => { netEl.textContent='Connection error: ' + err.type; });
+  };
+  document.getElementById('joinRoom').onclick = () => {
+    const code=document.getElementById('roomCode').value.trim();
+    if(!code) { netEl.textContent='Enter the room code first.'; return; }
+    closeNetwork();
+    if (!window.Peer) { netEl.textContent='Online service did not load. Refresh and try again.'; return; }
+    myColor='b'; peer=new Peer();
+    netEl.textContent='Connecting to room…';
+    peer.on('open', () => { connection=peer.connect(code); setupConnection(); });
+    peer.on('error', err => { netEl.textContent='Connection error: ' + err.type; });
+  };
+  function setupConnection() {
+    connection.on('open', () => { netEl.textContent='Connected. You are playing ' + (myColor==='w'?'White':'Black') + '.'; });
+    connection.on('data', data => {
+      if(data && data.type==='move' && data.move) {
+        const m=data.move;
+        if(game.turn() !== myColor) { game.move({from:m.from,to:m.to,promotion:m.promotion||'q'}); selected=null; legalTargets=[]; render(); }
+      }
+    });
+    connection.on('close', () => { netEl.textContent='The other player disconnected.'; });
+    connection.on('error', () => { netEl.textContent='Connection interrupted.'; });
+  }
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  render();
+})();
+</script>
+</body>
+</html>
